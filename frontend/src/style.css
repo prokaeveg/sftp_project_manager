@@ -33,7 +33,7 @@ input,select,textarea{background:#17191d;border:1px solid #41454d;border-radius:
 .panel-splitter{position:relative;cursor:col-resize;touch-action:none;outline:none}
 .panel-splitter::after{content:"";position:absolute;inset:7px 2px;border-radius:2px;background:transparent;transition:background .12s}
 .panel-splitter:hover::after,.panel-splitter:focus-visible::after,.panel-splitter.dragging::after{background:var(--accent)}
-.app-shell.project-glow{background:radial-gradient(ellipse var(--glow-width,760px) var(--glow-height,360px) at 190px 0,color-mix(in srgb,var(--project-color) 42%,transparent),transparent),#25282e}
+.app-shell.project-glow{background:radial-gradient(ellipse var(--glow-width,760px) var(--glow-height,360px) at 190px 0,color-mix(in srgb,color-mix(in srgb,var(--project-color) 35%,#687080) 27.6%,transparent),transparent),#25282e}
 .project-glow>.topbar{background:transparent;border-bottom:0}
 .project-color-field input[type=color]{width:64px;height:32px;padding:3px;cursor:pointer}
 .project-glow-field input[type=range]{width:min(320px,100%);padding:0;accent-color:var(--accent);cursor:pointer}

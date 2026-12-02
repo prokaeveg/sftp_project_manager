@@ -69,13 +69,13 @@ func TestProjectSaveSelectAndDefensiveCopies(t *testing.T) {
 	}
 	second := config.Project{Name: "Same root", LocalRoot: root, Connections: []config.ProjectConnection{{Name: "Other", Connection: manual, Mappings: []config.Mapping{{LocalPath: "src", RemotePath: "/other"}}}}}
 	if _, err := svc.SaveProject(second); err != nil {
-		t.Fatalf("projects sharing a local root should be allowed: %v", err)
+		t.Fatalf("reopening an existing project: %v", err)
 	}
 	restarted, err = New(exe)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(restarted.Status().Settings.Projects) != 2 {
+	if len(restarted.Status().Settings.Projects) != 1 || restarted.Status().Settings.Projects[0].ID != saved.ID {
 		t.Fatalf("saved projects were lost: %+v", restarted.Status().Settings.Projects)
 	}
 	if svc.pending.preview != preview || svc.pending.profile.Connection.Host != "one.test" {

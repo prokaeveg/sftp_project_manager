@@ -257,6 +257,9 @@ func listLocal(profile config.Profile, relative string) ([]FileEntry, error) {
 	}
 	result := make([]FileEntry, 0, len(entries))
 	for _, entry := range entries {
+		if exclusion.IsProjectSettings(entry.Name()) {
+			continue
+		}
 		info, err := entry.Info()
 		if err != nil {
 			return nil, err

@@ -398,7 +398,11 @@ func DataDir(executable string) (string, error) {
 	return filepath.Join(filepath.Dir(executable), "data"), nil
 }
 
-type Store struct{ dir string }
+type Store struct {
+	dir              string
+	workspace        bool
+	projectSnapshots map[string][]byte
+}
 
 func New(dir string) (*Store, error) {
 	if err := os.MkdirAll(dir, 0700); err != nil {
@@ -417,7 +421,12 @@ func New(dir string) (*Store, error) {
 	return &Store{dir: dir}, nil
 }
 
-func (s *Store) path() string { return filepath.Join(s.dir, "settings.json") }
+func (s *Store) path() string {
+	if s.workspace {
+		return filepath.Join(s.dir, "application.json")
+	}
+	return filepath.Join(s.dir, "settings.json")
+}
 
 func decode(data []byte) (Settings, error) {
 	var settings Settings
@@ -463,6 +472,9 @@ func decode(data []byte) (Settings, error) {
 }
 
 func (s *Store) Load() (Settings, error) {
+	if s.workspace {
+		return s.loadWorkspace()
+	}
 	data, err := os.ReadFile(s.path())
 	if errors.Is(err, os.ErrNotExist) {
 		return Default(), nil
@@ -474,6 +486,9 @@ func (s *Store) Load() (Settings, error) {
 }
 
 func (s *Store) Save(settings Settings) error {
+	if s.workspace {
+		return s.saveWorkspace(settings)
+	}
 	settings.Projects = append([]Project(nil), settings.Projects...)
 	for i := range settings.Projects {
 		project, err := NormalizeProject(settings.Projects[i])

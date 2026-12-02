@@ -9,8 +9,9 @@ import (
 )
 
 const (
-	maxPatterns    = 100
-	maxPatternSize = 512
+	ProjectDirectory = ".sftp-project-manager"
+	maxPatterns      = 100
+	maxPatternSize   = 512
 )
 
 // Validate checks whether patterns use the supported, project-root-relative
@@ -74,6 +75,9 @@ func Validate(patterns []string) error {
 // project-relative path using POSIX separators. Invalid patterns or paths
 // never match.
 func Match(patterns []string, relative string) bool {
+	if IsProjectSettings(relative) {
+		return true
+	}
 	if Validate(patterns) != nil || !validRelativePath(relative) {
 		return false
 	}
@@ -81,6 +85,17 @@ func Match(patterns []string, relative string) bool {
 	pathSegments := strings.Split(relative, "/")
 	for _, pattern := range patterns {
 		if matchesAnyAncestor(strings.Split(pattern, "/"), pathSegments) {
+			return true
+		}
+	}
+	return false
+}
+
+// IsProjectSettings protects application metadata even when custom exclusions
+// are empty, including explicitly selected files and nested mapping roots.
+func IsProjectSettings(relative string) bool {
+	for _, segment := range strings.Split(strings.ReplaceAll(relative, `\`, "/"), "/") {
+		if strings.EqualFold(segment, ProjectDirectory) {
 			return true
 		}
 	}

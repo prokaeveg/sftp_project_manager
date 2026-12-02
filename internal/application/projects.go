@@ -41,6 +41,10 @@ func localPathContains(parent, child string) bool {
 }
 
 func validateProject(project config.Project) error {
+	return validateProjectSettings(project, true)
+}
+
+func validateProjectSettings(project config.Project, requirePersonalSettings bool) error {
 	var err error
 	project, err = config.NormalizeProject(project)
 	if err != nil {
@@ -62,13 +66,16 @@ func validateProject(project config.Project) error {
 		if label == "" || len([]rune(label)) > 120 {
 			return fmt.Errorf("укажите название подключения %d длиной от 1 до 120 символов", ci+1)
 		}
-		if err := c.Connection.Validate(); err != nil {
+		if err := c.Connection.Validate(); err != nil && (requirePersonalSettings || c.Connection.User != "") {
 			return fmt.Errorf("connection %q: %w", label, err)
 		}
 		if err := config.ValidateRootPath(c.RootPath); err != nil {
 			return fmt.Errorf("connection %q: %w", label, err)
 		}
 		for mi, m := range c.Mappings {
+			if exclusion.IsProjectSettings(m.LocalPath) {
+				return errors.New("служебную папку настроек нельзя использовать для передачи")
+			}
 			if strings.TrimSpace(m.LocalPath) == "" {
 				return fmt.Errorf("подключение %q, сопоставление %d: укажите локальную папку", label, mi+1)
 			}
@@ -125,6 +132,32 @@ func (s *Service) CreateImportedProject(project config.Project) (Status, error) 
 }
 
 func (s *Service) saveProject(project config.Project, imported bool) (Status, error) {
+	opened := false
+	if project.ID != "" && !imported {
+		for _, previous := range s.Status().Settings.Projects {
+			if previous.ID == project.ID && !sameProjectRoot(previous.LocalRoot, project.LocalRoot) {
+				stored, err := config.LoadProject(project.LocalRoot)
+				if err == nil {
+					if stored.ID != project.ID {
+						return Status{}, errors.New("в выбранном корне находится другой проект")
+					}
+					project, opened = stored, true
+				} else if !errors.Is(err, os.ErrNotExist) {
+					return Status{}, err
+				}
+				break
+			}
+		}
+	}
+	if project.ID == "" && !imported {
+		stored, err := config.LoadProject(project.LocalRoot)
+		if err == nil {
+			project = stored
+			opened = true
+		} else if !errors.Is(err, os.ErrNotExist) {
+			return Status{}, err
+		}
+	}
 	var navigationToClose *transport.Session
 	defer func() { closeNavigationSession(navigationToClose) }()
 	project = cloneProject(project)
@@ -134,7 +167,9 @@ func (s *Service) saveProject(project config.Project, imported bool) (Status, er
 	if normalizeErr != nil {
 		return Status{}, normalizeErr
 	}
-	if err := validateProject(project); err != nil {
+	// A fresh checkout has no personal SSH username yet. Let it open so the
+	// user can configure it; connection operations still validate credentials.
+	if err := validateProjectSettings(project, !opened); err != nil {
 		return Status{}, err
 	}
 	if project.ID == "" {
@@ -208,7 +243,9 @@ func (s *Service) saveProject(project config.Project, imported bool) (Status, er
 		preferredConnection, preferredMapping = settings.ActiveConnectionID, settings.ActiveMappingID
 	}
 	if idx < 0 {
-		project.ExcludeDotDirectories = true
+		if !opened {
+			project.ExcludeDotDirectories = true
+		}
 		settings.Projects = append(settings.Projects, project)
 	} else {
 		settings.Projects[idx] = project

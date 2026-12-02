@@ -26,6 +26,28 @@ type windowManager struct {
 	executable string
 }
 
+func (m *windowManager) openProjectIDs() []string {
+	m.mu.RLock()
+	sessions := make([]*session, 0, len(m.sessions))
+	for _, s := range m.sessions {
+		sessions = append(sessions, s)
+	}
+	m.mu.RUnlock()
+	ids := []string{}
+	seen := map[string]bool{}
+	for _, s := range sessions {
+		if s.closed.Load() {
+			continue
+		}
+		id := s.service.Status().Settings.ActiveProjectID
+		if id != "" && !seen[id] {
+			ids = append(ids, id)
+			seen[id] = true
+		}
+	}
+	return ids
+}
+
 func (a *App) resolve(ctx context.Context) (*session, error) {
 	if a.manager == nil && a.standalone != nil {
 		return a.standalone, nil

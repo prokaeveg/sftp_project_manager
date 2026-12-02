@@ -9,6 +9,12 @@ test('bridge normalizes nullable Go collections and optional selection without l
  assert.equal(status.settings.schemaVersion, 3)
  assert.deepEqual(status.settings.projects[0].connections, [])
  assert.equal(status.settings.activeProjectID, '')
+ assert.deepEqual(status.openProjectIDs, [])
+})
+
+test('bridge preserves the projects actually open in desktop windows', async () => {
+ const api = createBackend({ GetStatus: async () => ({ openProjectIDs: ['p1', 'p2'], settings: { projects: [] } }) })
+ assert.deepEqual((await api.GetStatus()).openProjectIDs, ['p1', 'p2'])
 })
 
 test('bridge forwards auth cancellation arguments and preserves null prompts', async () => {

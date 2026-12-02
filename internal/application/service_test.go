@@ -48,7 +48,7 @@ func TestCorruptConfigBlocksStartup(t *testing.T) {
 	if _, err := New(exe); err != nil {
 		t.Fatal(err)
 	}
-	file := filepath.Join(dir, "data", "settings.json")
+	file := filepath.Join(dir, "data", "application.json")
 	if err := os.WriteFile(file, []byte("broken"), 0600); err != nil {
 		t.Fatal(err)
 	}

@@ -26,7 +26,7 @@ function project(value: Config.Project): Project {
   connections: (value.connections ?? []).map(server => ({ ...server, connection: connection(server.connection), mappings: server.mappings ?? [], excludes: server.excludes ?? [] })) }
 }
 function status(value: Models.Status): Status {
- return { ...value, settings: { ...value.settings, projects: (value.settings.projects ?? []).map(project),
+ return { ...value, openProjectIDs: value.openProjectIDs ?? [], settings: { ...value.settings, projects: (value.settings.projects ?? []).map(project),
   profile: value.settings.profile ? profile(value.settings.profile) : undefined,
   activeProjectID: value.settings.activeProjectID ?? '', activeConnectionID: value.settings.activeConnectionID ?? '', activeMappingID: value.settings.activeMappingID ?? '' } }
 }

@@ -27,7 +27,7 @@ func TestApplySharedSettingsPreservesEachSessionSelectionAndDoesNotWrite(t *test
 	incoming.Projects[1].Color = "#123456"
 	first.store.Save(base)
 	second.store.Save(base)
-	firstBytes, _ := os.ReadFile(filepath.Join(filepath.Dir(firstExe), "data", "settings.json"))
+	firstBytes, _ := os.ReadFile(filepath.Join(filepath.Dir(firstExe), "data", "application.json"))
 	first.queuePaused, second.authClosed = true, true
 	first.ApplySharedSettings(incoming)
 	second.ApplySharedSettings(incoming)
@@ -46,7 +46,7 @@ func TestApplySharedSettingsPreservesEachSessionSelectionAndDoesNotWrite(t *test
 	if first.queuePaused != true || second.authClosed != true {
 		t.Fatal("session-local state changed")
 	}
-	after, _ := os.ReadFile(filepath.Join(filepath.Dir(firstExe), "data", "settings.json"))
+	after, _ := os.ReadFile(filepath.Join(filepath.Dir(firstExe), "data", "application.json"))
 	if string(firstBytes) != string(after) {
 		t.Fatal("ApplySharedSettings wrote settings to disk")
 	}
@@ -108,7 +108,7 @@ func TestSelectWindowProjectChangesOnlySessionSelection(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	settingsPath := filepath.Join(filepath.Dir(executable), "data", "settings.json")
+	settingsPath := filepath.Join(filepath.Dir(executable), "data", "application.json")
 	before, err := os.ReadFile(settingsPath)
 	if err != nil {
 		t.Fatal(err)

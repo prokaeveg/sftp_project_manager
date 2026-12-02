@@ -16,6 +16,7 @@ import (
 )
 
 type Status struct {
+	OpenProjectIDs []string        `json:"openProjectIDs"`
 	WebviewVersion string          `json:"webviewVersion"`
 	WebviewMessage string          `json:"webviewMessage"`
 	Platform       string          `json:"platform"`
@@ -53,7 +54,7 @@ func New(executable string) (*Service, error) {
 	if err != nil {
 		return nil, err
 	}
-	store, err := config.New(dir)
+	store, err := config.NewWorkspace(dir)
 	if err != nil {
 		return nil, err
 	}
@@ -62,7 +63,7 @@ func New(executable string) (*Service, error) {
 		return nil, err
 	}
 	// Create settings on first launch, never replace an invalid existing file.
-	if _, err := os.Stat(filepath.Join(dir, "settings.json")); os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(dir, "application.json")); os.IsNotExist(err) {
 		if err := store.Save(settings); err != nil {
 			return nil, err
 		}

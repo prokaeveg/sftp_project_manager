@@ -151,6 +151,7 @@ export interface BatchResult {
 }
 
 export interface Status {
+	openProjectIDs?: string[];
     webviewVersion: string;
     webviewMessage: string;
     platform: string;

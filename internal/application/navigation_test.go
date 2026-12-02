@@ -159,7 +159,7 @@ func TestNavigationNotFoundAndPermissionErrorsKeepSession(t *testing.T) {
 
 func TestNavigationMappingReuseAndAuthorizationChangesDisconnect(t *testing.T) {
 	service, profile := navigationTestService(t)
-	root := profile.LocalRoot
+	root := t.TempDir()
 	for _, dir := range []string{"one", "two"} {
 		if err := os.Mkdir(filepath.Join(root, dir), 0700); err != nil {
 			t.Fatal(err)

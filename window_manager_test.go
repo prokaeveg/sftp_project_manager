@@ -6,10 +6,32 @@ import (
 	"context"
 	wails "github.com/wailsapp/wails/v3/pkg/application"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
 )
+
+func TestOpenProjectIDsTracksWindowsAndIgnoresClosedSessions(t *testing.T) {
+	newSession := func(name string) *session {
+		service, err := application.New(filepath.Join(t.TempDir(), "app.exe"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := service.SaveProject(config.Project{Name: name, LocalRoot: t.TempDir()}); err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(service.Shutdown)
+		return &session{service: service}
+	}
+	one, two, closed := newSession("one"), newSession("two"), newSession("closed")
+	closed.closed.Store(true)
+	m := &windowManager{sessions: map[uint]*session{1: one, 2: two, 3: closed}}
+	ids := m.openProjectIDs()
+	if len(ids) != 2 || !slices.Contains(ids, one.service.Status().Settings.ActiveProjectID) || !slices.Contains(ids, two.service.Status().Settings.ActiveProjectID) {
+		t.Fatalf("open projects: %v", ids)
+	}
+}
 
 func TestRouterRejectsUnknownCaller(t *testing.T) {
 	a := &App{manager: &windowManager{sessions: map[uint]*session{}}}

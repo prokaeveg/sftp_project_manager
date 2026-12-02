@@ -347,7 +347,11 @@ func (a *App) GetStatus(ctx context.Context) (application.Status, error) {
 		var zero application.Status
 		return zero, err
 	}
-	return s.GetStatus(), nil
+	status := s.GetStatus()
+	if a.manager != nil {
+		status.OpenProjectIDs = a.manager.openProjectIDs()
+	}
+	return status, nil
 }
 func (a *App) SaveProjectName(ctx context.Context, name string) (application.Status, error) {
 	s, err := a.resolve(ctx)
